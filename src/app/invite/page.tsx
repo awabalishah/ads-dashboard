@@ -10,6 +10,7 @@ import {
   AuthField,
   AuthError,
 } from "@/components/AuthShell";
+import { Button } from "@/components/ui/button";
 
 /**
  * Accept an invite: choose the password for a login someone made for you.
@@ -76,9 +77,9 @@ function InviteForm() {
           it was not a typo, which is far cheaper to find out now than at the
           next login, when this link is already dead.
         */}
-        <Link href={href} className="btn-accent mt-5 w-full">
-          Sign in
-        </Link>
+        <Button asChild className="mt-5 w-full">
+          <Link href={href}>Sign in</Link>
+        </Button>
       </>
     );
   }
@@ -90,9 +91,9 @@ function InviteForm() {
           Some apps break long links in two. Open the link from the original
           message with a single tap, or ask whoever invited you to send it again.
         </AuthHeading>
-        <Link href="/login" className="btn-ghost mt-5 w-full">
-          Go to sign in
-        </Link>
+        <Button asChild variant="ghost" className="mt-5 w-full">
+          <Link href="/login">Go to sign in</Link>
+        </Button>
       </>
     );
   }
@@ -136,13 +137,9 @@ function InviteForm() {
       )}
       {error && <AuthError>{error}</AuthError>}
 
-      <button
-        type="submit"
-        disabled={busy || !ready}
-        className="btn-accent mt-5 w-full"
-      >
+      <Button type="submit" disabled={busy || !ready} className="mt-5 w-full">
         {busy ? "Saving…" : "Save password"}
-      </button>
+      </Button>
     </form>
   );
 }

@@ -113,10 +113,17 @@ export async function createSessionToken(
    */
   ttlMs: number = SESSION_TTL_MS,
 ): Promise<string> {
+  const secret = authSecret();
+  // Web Crypto rejects a zero-length HMAC key with a DOMException whose
+  // `message` is a getter. Next then crashes rewriting that getter, and
+  // sign-in comes back as a blank 500. Fail with a normal Error instead.
+  if (!secret) {
+    throw new Error("Set AUTH_SECRET or ENCRYPTION_KEY before signing in.");
+  }
   const exp = now + ttlMs;
   const slugsCsv = payload.slugs.join(",");
   const sig = await hmac(
-    authSecret(),
+    secret,
     `${payload.userId}|${payload.agencyId}|${payload.role}|${slugsCsv}|${exp}`,
   );
   return `v4.${payload.userId}.${payload.agencyId}.${payload.role}.${slugsCsv}.${exp}.${sig}`;

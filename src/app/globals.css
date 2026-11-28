@@ -317,6 +317,30 @@
 
   /* Motion — one easing, 180–240ms, everywhere. */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /*
+   * shadcn semantic tokens. These are separate names on purpose: --accent in
+   * this file is the violet brand colour, and shadcn's "accent" is a muted
+   * hover fill. Mapping one onto the other would repaint every hover in the
+   * app. Each value points at a theme token, so dark mode follows for free.
+   */
+  --background: var(--surface-app);
+  --foreground: var(--text-primary);
+  --card: var(--surface-1);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--violet-500);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--text-muted);
+  --shad-accent: var(--violet-100);
+  --shad-accent-foreground: var(--text-primary);
+  --destructive: var(--status-critical);
+  --input: var(--border);
+  --ring: var(--violet-500);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -579,6 +603,25 @@
   --color-navy: var(--navy);
   --color-navy-raised: var(--navy-raised);
   --color-panel: var(--ink);
+
+  /* shadcn utilities. --color-accent stays the brand violet above. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-shad-accent: var(--shad-accent);
+  --color-shad-accent-foreground: var(--shad-accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 }
 
 /*

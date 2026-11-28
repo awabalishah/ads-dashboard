@@ -8,6 +8,7 @@ import {
   AuthField,
   AuthError,
 } from "@/components/AuthShell";
+import { Button } from "@/components/ui/button";
 
 /**
  * Request a reset link.
@@ -59,9 +60,9 @@ export default function ForgotPage() {
           Nothing arrived? Check spam, then try again — and make sure the address
           is the one your account was created with.
         </p>
-        <Link href="/login" className="btn-accent mt-5 w-full">
-          Back to sign in
-        </Link>
+        <Button asChild className="mt-5 w-full">
+          <Link href="/login">Back to sign in</Link>
+        </Button>
       </AuthShell>
     );
   }
@@ -86,13 +87,9 @@ export default function ForgotPage() {
 
         {error && <AuthError>{error}</AuthError>}
 
-        <button
-          type="submit"
-          disabled={busy || !email}
-          className="btn-accent mt-5 w-full"
-        >
+        <Button type="submit" disabled={busy || !email} className="mt-5 w-full">
           {busy ? "Sending…" : "Email me a link"}
-        </button>
+        </Button>
 
         <p className="mt-4 text-[12px]" style={{ color: "var(--text-secondary)" }}>
           <Link href="/login" className="hover:underline">

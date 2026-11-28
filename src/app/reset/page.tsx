@@ -10,6 +10,7 @@ import {
   AuthField,
   AuthError,
 } from "@/components/AuthShell";
+import { Button } from "@/components/ui/button";
 
 /**
  * Choose a new password, having arrived from an emailed link.
@@ -67,9 +68,9 @@ function ResetForm() {
           not a typo — which is far cheaper to discover now than at the next
           login, when the reset link is gone.
         */}
-        <Link href="/login" className="btn-accent mt-5 w-full">
-          Sign in
-        </Link>
+        <Button asChild className="mt-5 w-full">
+          <Link href="/login">Sign in</Link>
+        </Button>
       </>
     );
   }
@@ -81,9 +82,9 @@ function ResetForm() {
           Some mail clients break long links across lines. Request a fresh one
           and open it in a single click rather than copying it.
         </AuthHeading>
-        <Link href="/forgot" className="btn-accent mt-5 w-full">
-          Request a new link
-        </Link>
+        <Button asChild className="mt-5 w-full">
+          <Link href="/forgot">Request a new link</Link>
+        </Button>
       </>
     );
   }
@@ -126,13 +127,9 @@ function ResetForm() {
       )}
       {error && <AuthError>{error}</AuthError>}
 
-      <button
-        type="submit"
-        disabled={busy || !ready}
-        className="btn-accent mt-5 w-full"
-      >
+      <Button type="submit" disabled={busy || !ready} className="mt-5 w-full">
         {busy ? "Saving…" : "Set new password"}
-      </button>
+      </Button>
     </form>
   );
 }

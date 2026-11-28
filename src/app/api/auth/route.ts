@@ -276,7 +276,22 @@ export async function POST(req: NextRequest) {
       : "/";
 
   const res = NextResponse.json({ ok: true, role: payload.role, redirect });
-  const token = await createSessionToken(payload, Date.now(), sessionTtlMs);
+  let token: string;
+  try {
+    token = await createSessionToken(payload, Date.now(), sessionTtlMs);
+  } catch (err) {
+    console.error("[auth] could not mint a session:", err);
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : "Sign in is not configured on this server.",
+      },
+      { status: 503 },
+    );
+  }
   res.cookies.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",

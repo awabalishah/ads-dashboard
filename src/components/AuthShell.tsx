@@ -1,4 +1,8 @@
 import Link from "next/link";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 /**
  * The frame every signed-out page sits in: login, signup, forgot, reset, verify.
@@ -122,7 +126,9 @@ export function AuthShell({
                 </div>
               </div>
             </div>
-            {children}
+            <Card className="border-input bg-card shadow-[var(--shadow-card)]">
+              <CardContent>{children}</CardContent>
+            </Card>
           </div>
         </main>
       </div>
@@ -158,37 +164,33 @@ export function AuthHeading({
   );
 }
 
-/** A labelled input. The label is the eyebrow; the input is the `.field`. */
+/** A labelled input. The label is the eyebrow; the input is the shadcn field. */
 export function AuthField({
   label,
   hint,
   ...input
 }: { label: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="mt-4 block">
+    <Label className="mt-4 block">
       <span className="eyebrow">{label}</span>
-      <input {...input} className="field mt-1.5" />
+      <Input {...input} className="mt-1.5" />
       {hint && (
         <span
-          className="mt-1.5 block text-[11px]"
+          className="mt-1.5 block text-[11px] font-normal"
           style={{ color: "var(--text-muted)" }}
         >
           {hint}
         </span>
       )}
-    </label>
+    </Label>
   );
 }
 
 /** The inline form error. Red type on the page, not a badge — it isn't a status. */
 export function AuthError({ children }: { children: React.ReactNode }) {
   return (
-    <p
-      role="alert"
-      className="mt-3 text-[12px] leading-relaxed"
-      style={{ color: "var(--status-critical)" }}
-    >
-      {children}
-    </p>
+    <Alert variant="destructive" className="mt-3">
+      <AlertDescription>{children}</AlertDescription>
+    </Alert>
   );
 }

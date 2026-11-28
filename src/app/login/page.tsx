@@ -10,6 +10,7 @@ import {
   AuthField,
   AuthError,
 } from "@/components/AuthShell";
+import { Button } from "@/components/ui/button";
 
 function LoginForm() {
   const router = useRouter();
@@ -75,13 +76,9 @@ function LoginForm() {
 
       {error && <AuthError>{error}</AuthError>}
 
-      <button
-        type="submit"
-        disabled={busy || !password}
-        className="btn-accent mt-5 w-full"
-      >
+      <Button type="submit" disabled={busy || !password} className="mt-5 w-full">
         {busy ? "Checking…" : "Sign in"}
-      </button>
+      </Button>
 
       <p
         className="mt-4 text-[12px]"

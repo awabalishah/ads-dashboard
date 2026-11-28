@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 
 export function SignOut() {
   const router = useRouter();
@@ -47,14 +48,9 @@ export function SignOut() {
           Sign-out failed — you are still signed in. Try again.
         </span>
       )}
-      <button
-        onClick={signOut}
-        disabled={busy}
-        className="rounded-[var(--radius-sm)] border px-3 py-2 text-[13px] font-medium transition-colors hover:bg-[var(--surface-2)] disabled:opacity-60"
-        style={{ borderColor: "var(--border-strong)", color: "var(--text-secondary)" }}
-      >
+      <Button type="button" variant="outline" onClick={signOut} disabled={busy}>
         {busy ? "Signing out…" : "Sign out"}
-      </button>
+      </Button>
     </div>
   );
 }

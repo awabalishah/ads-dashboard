@@ -9,6 +9,7 @@ import {
   AuthField,
   AuthError,
 } from "@/components/AuthShell";
+import { Button } from "@/components/ui/button";
 
 /**
  * Create an agency.
@@ -78,9 +79,9 @@ export default function SignupPage() {
             </>
           )}
         </AuthHeading>
-        <Link href="/login" className="btn-accent mt-5 w-full">
-          Go to sign in
-        </Link>
+        <Button asChild className="mt-5 w-full">
+          <Link href="/login">Go to sign in</Link>
+        </Button>
       </AuthShell>
     );
   }
@@ -127,15 +128,15 @@ export default function SignupPage() {
 
         {error && <AuthError>{error}</AuthError>}
 
-        <button
+        <Button
           type="submit"
           disabled={
             busy || !agencyName || !email || password.length < MIN_PASSWORD_LENGTH
           }
-          className="btn-accent mt-5 w-full"
+          className="mt-5 w-full"
         >
           {busy ? "Creating…" : "Create agency"}
-        </button>
+        </Button>
 
         <p className="mt-4 text-[12px]" style={{ color: "var(--text-secondary)" }}>
           Already have an account?{" "}

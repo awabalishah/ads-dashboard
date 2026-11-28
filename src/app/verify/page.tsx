@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AuthShell, AuthHeading, AuthError } from "@/components/AuthShell";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/Icon";
 
 /**
@@ -70,9 +71,9 @@ function VerifyForm() {
             Your address is confirmed. Sign in to set up your first client.
           </AuthHeading>
         </div>
-        <Link href="/login" className="btn-accent mt-5 w-full">
-          Sign in
-        </Link>
+        <Button asChild className="mt-5 w-full">
+          <Link href="/login">Sign in</Link>
+        </Button>
       </AuthShell>
     );
   }
@@ -88,14 +89,14 @@ function VerifyForm() {
       {token && (
         <>
           {error && <AuthError>{error}</AuthError>}
-          <button
+          <Button
             type="button"
             onClick={confirm}
             disabled={state === "busy"}
-            className="btn-accent mt-5 w-full"
+            className="mt-5 w-full"
           >
             {state === "busy" ? "Confirming…" : "Confirm my email"}
-          </button>
+          </Button>
         </>
       )}
 
