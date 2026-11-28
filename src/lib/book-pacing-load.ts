@@ -18,7 +18,8 @@ import {
   type BookPacing,
   type BookPacingInput,
 } from "@/lib/metrics/book-pacing";
-import { AD_PLATFORMS, type AdPlatform } from "@/lib/platforms";
+import { networkCurrencies } from "@/lib/networks/accounts";
+import { AD_PLATFORMS, isNetworkPlatform, type AdPlatform } from "@/lib/platforms";
 
 /**
  * Feeding `buildBookPacing` from the database in a fixed number of queries.
@@ -86,11 +87,12 @@ export async function loadBookPacing(
       });
     }
 
-    const [aggregates, googleCurrencies, tiktokCurrencies, budgetRows, pipeStates] =
+    const [aggregates, googleCurrencies, tiktokCurrencies, networkCurrenciesByClient, budgetRows, pipeStates] =
       await Promise.all([
         getBookAggregates(windows),
         getGoogleCurrencies(ids),
         getTiktokCurrencies(ids),
+        networkCurrencies(ids),
         db.select().from(adBudgets).where(inArray(adBudgets.clientId, ids)),
         /*
          * 🔴 Two queries for the whole book, not two per client. Spend that was
@@ -125,6 +127,9 @@ export async function loadBookPacing(
         if (platform === "tiktok") {
           return tiktokCurrencies.get(c.id)?.[0] ?? c.metaCurrency ?? "USD";
         }
+        if (isNetworkPlatform(platform)) {
+          return networkCurrenciesByClient.get(c.id)?.get(platform) ?? c.metaCurrency ?? "USD";
+        }
         return c.metaCurrency ?? "USD";
       };
 
@@ -154,7 +159,8 @@ export async function loadBookPacing(
         for (const b of budgets) {
           if (b.platform === "meta") sum += a.metaSpend;
           else if (b.platform === "google") sum += a.googleSpend;
-          else sum += a.tiktokSpend;
+          else if (b.platform === "tiktok") sum += a.tiktokSpend;
+          else if (isNetworkPlatform(b.platform)) sum += a.networkByPlatform[b.platform] ?? 0;
         }
         return sum;
       };

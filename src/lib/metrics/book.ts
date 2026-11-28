@@ -87,10 +87,11 @@ function periodFrom(a: BookAggregate | undefined): ClientPeriod {
     // 🔴 All three. TikTok was absent from this sum while its leads arrived via
     // the platform-agnostic transition ledger, so the book's cost per lead came
     // out below the truth — an expensive client reading as the efficient one.
-    spend: a.metaSpend + a.googleSpend + a.tiktokSpend,
+    spend: a.metaSpend + a.googleSpend + a.tiktokSpend + a.networkSpend,
     metaSpend: a.metaSpend,
     googleSpend: a.googleSpend,
     tiktokSpend: a.tiktokSpend,
+    networkSpend: a.networkSpend,
     leads: a.funnel.new_lead,
     appointments: a.funnel.appointment_booked,
     showed: a.funnel.showed,

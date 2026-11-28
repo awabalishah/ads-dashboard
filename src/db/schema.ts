@@ -133,6 +133,16 @@ export const syncKindEnum = pgEnum("sync_kind", [
   "tiktok_daily",
   "tiktok_intraday",
   "tiktok_backfill",
+  "linkedin_daily",
+  "linkedin_backfill",
+  "snapchat_daily",
+  "snapchat_backfill",
+  "pinterest_daily",
+  "pinterest_backfill",
+  "x_daily",
+  "x_backfill",
+  "reddit_daily",
+  "reddit_backfill",
   // The nightly TikTok ad-level pass. Not a FULL_SYNC_KIND: it can never turn
   // the spend pipe red or green (migration 0033).
   "tiktok_adlevel",
@@ -839,6 +849,16 @@ export const contacts = pgTable(
     ttclid: text("ttclid"),
     /** TikTok numeric campaign id, when derivable from UTMs on the ad URL. */
     tiktokCampaignId: text("tiktok_campaign_id"),
+
+    /**
+     * LinkedIn, Snapchat, Pinterest, X and Reddit. One pair of columns rather
+     * than five: a lead is on at most one of them, and `ad_network` says which.
+     * A click id or campaign id with no network is not written — that is how a
+     * LinkedIn lead stays off the Facebook tab.
+     */
+    adNetwork: text("ad_network"),
+    networkCampaignId: text("network_campaign_id"),
+    networkClickId: text("network_click_id"),
 
     /**
      * GHL tags, lowercased on write.
@@ -2862,3 +2882,97 @@ export const connectStash = pgTable("connect_stash", {
 });
 
 export type ConnectStash = typeof connectStash.$inferSelect;
+
+/* ------------------------------------------------------------------ *
+ * network_ad_accounts / network_daily_metrics
+ *
+ * LinkedIn, Snapchat, Pinterest, X and Reddit share one account table and
+ * one daily table. The network is part of every unique key and every read:
+ * summing the table without it would bill LinkedIn's spend to Reddit.
+ * ------------------------------------------------------------------ */
+
+export const networkAdAccounts = pgTable(
+  "network_ad_accounts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    /** linkedin | snapchat | pinterest | x | reddit */
+    network: text("network").notNull(),
+    accountId: text("account_id").notNull(),
+    accountName: text("account_name"),
+    currency: text("currency"),
+    timezone: text("timezone"),
+    status: text("status").notNull().default("active"),
+    accessTokenEncrypted: text("access_token_encrypted"),
+    refreshTokenEncrypted: text("refresh_token_encrypted"),
+    tokenExpiresAt: timestamp("token_expires_at", { withTimezone: true }),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("network_ad_accounts_key").on(t.clientId, t.network, t.accountId)],
+);
+
+export type NetworkAdAccount = typeof networkAdAccounts.$inferSelect;
+
+export const networkDailyMetrics = pgTable(
+  "network_daily_metrics",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    network: text("network").notNull(),
+    accountId: text("account_id").notNull().default(""),
+    date: date("date").notNull(),
+    campaignId: text("campaign_id").notNull().default(""),
+    campaignName: text("campaign_name"),
+    impressions: bigint("impressions", { mode: "number" }).notNull().default(0),
+    clicks: integer("clicks").notNull().default(0),
+    spend: numeric("spend", { precision: 14, scale: 4 }).notNull().default("0"),
+    conversions: numeric("conversions", { precision: 14, scale: 2 }).notNull().default("0"),
+    currency: text("currency"),
+    raw: jsonb("raw"),
+    syncedAt: timestamp("synced_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("network_daily_metrics_key").on(
+      t.clientId,
+      t.network,
+      t.accountId,
+      t.date,
+      t.campaignId,
+    ),
+    index("network_daily_metrics_client_idx").on(t.clientId, t.network, t.date),
+  ],
+);
+
+export type NetworkDailyMetric = typeof networkDailyMetrics.$inferSelect;
+
+/**
+ * An edit an operator confirmed, or a recommendation they marked done.
+ * The plan is recomputed; this row is the record that someone acted.
+ */
+export const adEdits = pgTable(
+  "ad_edits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    platform: text("platform").notNull(),
+    campaignId: text("campaign_id").notNull().default(""),
+    kind: text("kind").notNull(),
+    proposalId: text("proposal_id").notNull(),
+    status: text("status").notNull(),
+    detail: jsonb("detail"),
+    error: text("error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("ad_edits_client_idx").on(t.clientId, t.createdAt)],
+);
+
+export type AdEdit = typeof adEdits.$inferSelect;

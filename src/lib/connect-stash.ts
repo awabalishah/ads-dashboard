@@ -41,7 +41,15 @@ import { encrypt, decrypt } from "@/lib/crypto";
  * exist in two copies that can drift apart.
  */
 
-export type ConnectProvider = "meta" | "google" | "tiktok";
+export type ConnectProvider =
+  | "meta"
+  | "google"
+  | "tiktok"
+  | "linkedin"
+  | "snapchat"
+  | "pinterest"
+  | "x"
+  | "reddit";
 
 const STASH_TTL_MS = 15 * 60_000;
 

@@ -114,6 +114,8 @@ const UNSCOPED_ALLOWLIST: Record<string, string> = {
     "Google callback — authorized by the signed OAuth state.",
   "app/api/oauth/tiktok/callback/route.ts":
     "TikTok callback — authorized by the signed OAuth state.",
+  "app/api/oauth/network/[network]/callback/route.ts":
+    "LinkedIn, Snapchat, Pinterest, X and Reddit callbacks — authorized by the signed OAuth state.",
   "app/r/[token]/page.tsx":
     "Share link. The unguessable token IS the grant; the recipient has no login.",
   "app/render/[token]/page.tsx":

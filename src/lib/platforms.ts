@@ -38,7 +38,29 @@
  * without pulling the query layer — the same rule `@/lib/stages` exists for.
  */
 
-export const AD_PLATFORMS = ["meta", "google", "tiktok"] as const;
+export const AD_PLATFORMS = [
+  "meta",
+  "google",
+  "tiktok",
+  "linkedin",
+  "snapchat",
+  "pinterest",
+  "x",
+  "reddit",
+] as const;
+
+/**
+ * Platforms whose daily figures live in `network_daily_metrics`, one row shape
+ * shared across them. Meta, Google and TikTok keep the tables they already
+ * had — those readers sum a table with no network column, and a new row in
+ * one of them would be counted as that platform's spend.
+ */
+export const NETWORK_PLATFORMS = ["linkedin", "snapchat", "pinterest", "x", "reddit"] as const;
+export type NetworkPlatform = (typeof NETWORK_PLATFORMS)[number];
+
+export function isNetworkPlatform(value: AdPlatform): value is NetworkPlatform {
+  return (NETWORK_PLATFORMS as readonly string[]).includes(value);
+}
 
 export type AdPlatform = (typeof AD_PLATFORMS)[number];
 
@@ -54,6 +76,11 @@ export const PLATFORM_LABEL: Record<AdPlatform, string> = {
   meta: "Meta",
   google: "Google",
   tiktok: "TikTok",
+  linkedin: "LinkedIn",
+  snapchat: "Snapchat",
+  pinterest: "Pinterest",
+  x: "X",
+  reddit: "Reddit",
 };
 
 export function isAdPlatform(value: unknown): value is AdPlatform {

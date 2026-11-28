@@ -59,6 +59,7 @@ export interface ClientPeriod {
   metaSpend: number;
   googleSpend: number;
   tiktokSpend: number;
+  networkSpend: number;
   leads: number;
   appointments: number;
   showed: number;
@@ -73,6 +74,7 @@ export const EMPTY_CLIENT_PERIOD: ClientPeriod = {
   metaSpend: 0,
   googleSpend: 0,
   tiktokSpend: 0,
+  networkSpend: 0,
   leads: 0,
   appointments: 0,
   showed: 0,
@@ -200,6 +202,7 @@ function addInto(a: ClientPeriod, b: ClientPeriod): ClientPeriod {
     metaSpend: a.metaSpend + b.metaSpend,
     googleSpend: a.googleSpend + b.googleSpend,
     tiktokSpend: a.tiktokSpend + b.tiktokSpend,
+    networkSpend: a.networkSpend + b.networkSpend,
     leads: a.leads + b.leads,
     appointments: a.appointments + b.appointments,
     showed: a.showed + b.showed,

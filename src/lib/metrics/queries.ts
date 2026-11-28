@@ -1,5 +1,5 @@
 import { and, eq, gte, lte, sql, inArray, type SQL } from "drizzle-orm";
-import type { AdPlatform } from "@/lib/platforms";
+import { isNetworkPlatform, NETWORK_PLATFORMS, type AdPlatform, type NetworkPlatform } from "@/lib/platforms";
 import { db } from "@/db";
 import {
   fbBreakdownMetrics,
@@ -7,6 +7,7 @@ import {
   fbPeriodReach,
   googleAdAccounts,
   googleDailyMetrics,
+  networkDailyMetrics,
   tiktokAdAccounts,
   tiktokDailyMetrics,
 } from "@/db/schema";
@@ -157,6 +158,9 @@ export function platformLeadPredicate(
   if (platform === "google") {
     return sql`(c.google_campaign_id IS NOT NULL OR c.gclid IS NOT NULL)`;
   }
+  if (isNetworkPlatform(platform)) {
+    return sql`(c.ad_network = ${platform} AND (c.network_campaign_id IS NOT NULL OR c.network_click_id IS NOT NULL))`;
+  }
   if (platform === "tiktok") {
     /*
      * 🔴 No tag fallback, matching Google and unlike Meta.
@@ -193,6 +197,7 @@ function simpleAdTable(platform: AdPlatform) {
       table: googleDailyMetrics,
       campaignId: googleDailyMetrics.googleCampaignId,
       sqlName: "google_daily_metrics",
+      network: null,
     } as const;
   }
   if (platform === "tiktok") {
@@ -200,9 +205,24 @@ function simpleAdTable(platform: AdPlatform) {
       table: tiktokDailyMetrics,
       campaignId: tiktokDailyMetrics.tiktokCampaignId,
       sqlName: "tiktok_daily_metrics",
+      network: null,
+    } as const;
+  }
+  if (isNetworkPlatform(platform)) {
+    return {
+      table: networkDailyMetrics,
+      campaignId: networkDailyMetrics.campaignId,
+      sqlName: "network_daily_metrics",
+      network: platform,
     } as const;
   }
   return null;
+}
+
+/** AND network = … for the shared table. Empty for Google and TikTok, which have their own. */
+function networkSql(platform: AdPlatform): SQL {
+  const network = simpleAdTable(platform)?.network;
+  return network ? sql`AND network = ${network}` : sql``;
 }
 
 /**
@@ -242,6 +262,7 @@ export async function getMonthlySpend(
         FROM ${sql.raw(simple.sqlName)}
         WHERE client_id = ${clientId}
           AND date >= ${startKey} AND date <= ${endKey}
+          ${networkSql(platform)}
         GROUP BY 1
       `)
     : await db.execute<{ month: string; spend: number }>(sql`
@@ -263,6 +284,7 @@ export async function getMonthlySpend(
 function campaignIdColumn(platform: AdPlatform): SQL {
   if (platform === "google") return sql`c.google_campaign_id`;
   if (platform === "tiktok") return sql`c.tiktok_campaign_id`;
+  if (isNetworkPlatform(platform)) return sql`c.network_campaign_id`;
   return sql`c.meta_campaign_id`;
 }
 
@@ -623,7 +645,8 @@ export async function getAdDataDays(
   window: DateWindow,
   platform: AdPlatform = "meta",
 ): Promise<Set<string>> {
-  const table = simpleAdTable(platform)?.table ?? fbDailyMetrics;
+  const simple = simpleAdTable(platform);
+  const table = simple?.table ?? fbDailyMetrics;
   const rows = await db
     .selectDistinct({ date: table.date })
     .from(table)
@@ -632,6 +655,7 @@ export async function getAdDataDays(
         eq(table.clientId, clientId),
         gte(table.date, window.startKey),
         lte(table.date, window.endKey),
+        ...(simple?.network ? [eq(networkDailyMetrics.network, simple.network)] : []),
       ),
     );
   return new Set(rows.map((r) => String(r.date)));
@@ -724,6 +748,7 @@ async function getSimpleTotals(
         eq(table.clientId, clientId),
         gte(table.date, window.startKey),
         lte(table.date, window.endKey),
+        ...(t.network ? [eq(networkDailyMetrics.network, t.network)] : []),
       ),
     );
   return {
@@ -833,7 +858,12 @@ export async function getAdDataExtent(
       lastKey: sql<string | null>`MAX(${table.date})`,
     })
     .from(table)
-    .where(eq(table.clientId, clientId));
+    .where(
+      and(
+        eq(table.clientId, clientId),
+        ...(simple.network ? [eq(networkDailyMetrics.network, simple.network)] : []),
+      ),
+    );
   if (!row?.firstKey || !row?.lastKey) return null;
   return { firstKey: row.firstKey, lastKey: row.lastKey };
 }
@@ -947,6 +977,7 @@ export async function getDailySeries(
             eq(table.clientId, clientId),
             gte(table.date, window.startKey),
             lte(table.date, window.endKey),
+            ...(simple.network ? [eq(networkDailyMetrics.network, simple.network)] : []),
           ),
         )
         /*
@@ -1130,6 +1161,7 @@ export async function getCampaignBreakdown(
           eq(table.clientId, clientId),
           gte(table.date, window.startKey),
           lte(table.date, window.endKey),
+          ...(simple.network ? [eq(networkDailyMetrics.network, simple.network)] : []),
         ),
       )
       /*
@@ -1885,7 +1917,9 @@ export async function getLeadAttributionBreakdown(
       ? sql`(c.google_campaign_id IS NOT NULL OR c.gclid IS NOT NULL)`
       : platform === "tiktok"
         ? sql`(c.tiktok_campaign_id IS NOT NULL OR c.ttclid IS NOT NULL)`
-        : sql`c.meta_campaign_id IS NOT NULL`;
+        : isNetworkPlatform(platform)
+          ? sql`(c.ad_network = ${platform} AND (c.network_campaign_id IS NOT NULL OR c.network_click_id IS NOT NULL))`
+          : sql`c.meta_campaign_id IS NOT NULL`;
 
   const rows = await db.execute<{
     total: number;
@@ -3024,6 +3058,9 @@ export interface BookAggregate {
   metaSpend: number;
   googleSpend: number;
   tiktokSpend: number;
+  /** LinkedIn + Snapchat + Pinterest + X + Reddit, already split below. */
+  networkSpend: number;
+  networkByPlatform: Record<NetworkPlatform, number>;
   funnel: FunnelCounts;
   revenue: RevenueTotals;
 }
@@ -3091,7 +3128,7 @@ export async function getBookAggregates(
   const w = bookWindows(windows);
   const paid = bookLeadPredicate();
 
-  const [spendRows, funnelRows, revenueRows] = await Promise.all([
+  const [spendRows, networkRows, funnelRows, revenueRows] = await Promise.all([
     /*
      * UNION ALL rather than two LEFT JOINs in one SELECT: joining both metric
      * tables to the same window row multiplies them together, and a client with
@@ -3118,13 +3155,15 @@ export async function getBookAggregates(
       meta_spend: number;
       google_spend: number;
       tiktok_spend: number;
+      network_spend: number;
     }>(sql`
       WITH ${w},
       parts AS (
         SELECT w.client_id, w.bucket,
                COALESCE(SUM(m.spend), 0)::float AS meta_spend,
                0::float                         AS google_spend,
-               0::float                         AS tiktok_spend
+               0::float                         AS tiktok_spend,
+               0::float                         AS network_spend
         FROM w
         LEFT JOIN fb_daily_metrics m
           ON m.client_id = w.client_id
@@ -3135,6 +3174,7 @@ export async function getBookAggregates(
         SELECT w.client_id, w.bucket,
                0::float,
                COALESCE(SUM(g.spend), 0)::float,
+               0::float,
                0::float
         FROM w
         LEFT JOIN google_daily_metrics g
@@ -3147,20 +3187,49 @@ export async function getBookAggregates(
         SELECT w.client_id, w.bucket,
                0::float,
                0::float,
-               COALESCE(SUM(t.spend), 0)::float
+               COALESCE(SUM(t.spend), 0)::float,
+               0::float
         FROM w
         LEFT JOIN tiktok_daily_metrics t
           ON t.client_id = w.client_id
          AND t.date >= w.start_key AND t.date <= w.end_key
+        GROUP BY w.client_id, w.bucket
+        UNION ALL
+        SELECT w.client_id, w.bucket,
+               0::float,
+               0::float,
+               0::float,
+               COALESCE(SUM(n.spend), 0)::float
+        FROM w
+        LEFT JOIN network_daily_metrics n
+          ON n.client_id = w.client_id
+         AND n.date >= w.start_key AND n.date <= w.end_key
         GROUP BY w.client_id, w.bucket
       )
       SELECT client_id,
              bucket,
              SUM(meta_spend)::float   AS meta_spend,
              SUM(google_spend)::float AS google_spend,
-             SUM(tiktok_spend)::float AS tiktok_spend
+             SUM(tiktok_spend)::float AS tiktok_spend,
+             SUM(network_spend)::float AS network_spend
       FROM parts
       GROUP BY client_id, bucket
+    `),
+
+    db.execute<{
+      client_id: string;
+      bucket: BookBucket;
+      network: string;
+      spend: number;
+    }>(sql`
+      WITH ${w}
+      SELECT w.client_id, w.bucket, n.network,
+             COALESCE(SUM(n.spend), 0)::float AS spend
+      FROM w
+      JOIN network_daily_metrics n
+        ON n.client_id = w.client_id
+       AND n.date >= w.start_key AND n.date <= w.end_key
+      GROUP BY w.client_id, w.bucket, n.network
     `),
 
     // COUNT(DISTINCT opportunity_id), exactly as `getFunnelCounts` — a lead
@@ -3225,6 +3294,8 @@ export async function getBookAggregates(
         metaSpend: 0,
         googleSpend: 0,
         tiktokSpend: 0,
+        networkSpend: 0,
+        networkByPlatform: Object.fromEntries(NETWORK_PLATFORMS.map((p) => [p, 0])) as Record<NetworkPlatform, number>,
         funnel: { ...EMPTY_FUNNEL },
         revenue: { ...EMPTY_REVENUE },
       };
@@ -3239,11 +3310,24 @@ export async function getBookAggregates(
     meta_spend: number;
     google_spend: number;
     tiktok_spend: number;
+    network_spend: number;
   }>(spendRows)) {
     const a = at(r.client_id, r.bucket);
     a.metaSpend = Number(r.meta_spend) || 0;
     a.googleSpend = Number(r.google_spend) || 0;
     a.tiktokSpend = Number(r.tiktok_spend) || 0;
+    a.networkSpend = Number(r.network_spend) || 0;
+  }
+
+  for (const r of resultRows<{
+    client_id: string;
+    bucket: BookBucket;
+    network: string;
+    spend: number;
+  }>(networkRows)) {
+    if (!(NETWORK_PLATFORMS as readonly string[]).includes(r.network)) continue;
+    const a = at(r.client_id, r.bucket);
+    a.networkByPlatform[r.network as NetworkPlatform] = Number(r.spend) || 0;
   }
 
   for (const r of resultRows<{
@@ -3724,26 +3808,19 @@ export async function getChannelMix(
    * March" is not "nothing was spent in March", and the baseline calculation
    * downstream depends on telling them apart.
    */
-  const adRes =
-    platform === "google"
-      ? await db.execute<{ month: string; spend: number; leads: number }>(sql`
-          SELECT to_char(date, 'YYYY-MM') AS month,
-                 SUM(spend)::float AS spend,
-                 SUM(conversions)::float AS leads
-          FROM google_daily_metrics
-          WHERE client_id = ${clientId} AND date >= ${first} AND date < ${last}
-          GROUP BY 1
-        `)
-      : platform === "tiktok"
-      ? await db.execute<{ month: string; spend: number; leads: number }>(sql`
-          SELECT to_char(date, 'YYYY-MM') AS month,
-                 SUM(spend)::float AS spend,
-                 SUM(conversions)::float AS leads
-          FROM tiktok_daily_metrics
-          WHERE client_id = ${clientId} AND date >= ${first} AND date < ${last}
-          GROUP BY 1
-        `)
-      : await db.execute<{ month: string; spend: number; leads: number }>(sql`
+  const simpleMonth = simpleAdTable(platform);
+  const adRes = simpleMonth
+    ? await db.execute<{ month: string; spend: number; leads: number }>(sql`
+        SELECT to_char(date, 'YYYY-MM') AS month,
+               SUM(spend)::float AS spend,
+               SUM(conversions)::float AS leads
+        FROM ${sql.raw(simpleMonth.sqlName)}
+        WHERE client_id = ${clientId}
+          AND date >= ${first} AND date < ${last}
+          ${networkSql(platform)}
+        GROUP BY 1
+      `)
+    : await db.execute<{ month: string; spend: number; leads: number }>(sql`
           SELECT to_char(date, 'YYYY-MM') AS month,
                  SUM(spend)::float AS spend,
                  SUM(leads_total)::float AS leads
@@ -4267,6 +4344,7 @@ export async function getUncalledLeads(
             and(
               eq(simpleSpend.table.clientId, clientId),
               gte(simpleSpend.table.date, sinceKey),
+              ...(simpleSpend.network ? [eq(networkDailyMetrics.network, simpleSpend.network)] : []),
             ),
           )
       : await db

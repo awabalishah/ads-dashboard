@@ -13,6 +13,7 @@ export const SETUP_SECTION = {
   meta: "meta",
   google: "google-ads",
   tiktok: "tiktok",
+  networks: "networks",
 } as const;
 
 export type SetupSection = keyof typeof SETUP_SECTION;
