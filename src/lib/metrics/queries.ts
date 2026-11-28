@@ -861,7 +861,7 @@ export async function getAdDataExtent(
     .where(
       and(
         eq(table.clientId, clientId),
-        ...(simple.network ? [eq(networkDailyMetrics.network, simple.network)] : []),
+        ...(simple?.network ? [eq(networkDailyMetrics.network, simple.network)] : []),
       ),
     );
   if (!row?.firstKey || !row?.lastKey) return null;

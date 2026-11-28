@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { NETWORKS } from "@/lib/networks/catalog";
 import { NETWORK_PLATFORMS, PLATFORM_LABEL, type NetworkPlatform } from "@/lib/platforms";
 
@@ -19,21 +20,22 @@ export interface NetworkAccountRow {
  */
 export function NetworksConnect({
   clientId,
+  slug,
   accounts,
   configured,
   stash,
   stashNetwork,
   error,
-  onDone,
 }: {
   clientId: string;
+  slug: string;
   accounts: NetworkAccountRow[];
   configured: NetworkPlatform[];
   stash: { id: string; network: NetworkPlatform; accounts: { id: string; name: string | null }[] } | null;
   stashNetwork: NetworkPlatform | null;
   error: boolean;
-  onDone: () => void;
 }) {
+  const router = useRouter();
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -59,7 +61,8 @@ export function NetworksConnect({
         return;
       }
       setMessage(null);
-      onDone();
+      router.replace(`/c/${slug}/setup#networks`);
+      router.refresh();
     } finally {
       setBusy(false);
     }
@@ -73,7 +76,7 @@ export function NetworksConnect({
     try {
       const q = new URLSearchParams({ network: row.network, accountId: row.accountId });
       const res = await fetch(`/api/clients/${clientId}/network-accounts?${q}`, { method: "DELETE" });
-      if (res.ok) onDone();
+      if (res.ok) router.refresh();
     } finally {
       setBusy(false);
     }

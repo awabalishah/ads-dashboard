@@ -215,11 +215,8 @@ describe("🔴 a page opened without ?platform= opens on the client's platform",
 });
 
 /** A client with accounts on exactly these platforms. */
-const has = (...platforms: AdPlatform[]): ConnectedPlatforms => ({
-  meta: platforms.includes("meta"),
-  google: platforms.includes("google"),
-  tiktok: platforms.includes("tiktok"),
-});
+const has = (...platforms: AdPlatform[]): ConnectedPlatforms =>
+  Object.fromEntries(AD_PLATFORMS.map((platform) => [platform, platforms.includes(platform)])) as ConnectedPlatforms;
 
 /** Every combination of connected platforms, the empty one included. */
 const EVERY_CLIENT: ConnectedPlatforms[] = Array.from({ length: 2 ** AD_PLATFORMS.length }, (_, mask) =>
@@ -298,7 +295,7 @@ describe("the platforms a view offers", () => {
   it("lists every connected platform, in the house order", () => {
     expect(offeredAdPlatforms("meta", has("meta"))).toEqual(["meta"]);
     expect(offeredAdPlatforms("google", has("meta", "google"))).toEqual(["meta", "google"]);
-    expect(offeredAdPlatforms("meta", has("meta", "google", "tiktok"))).toEqual(AD_PLATFORMS);
+    expect(offeredAdPlatforms("meta", has("meta", "google", "tiktok"))).toEqual(["meta", "google", "tiktok"]);
     expect(offeredAdPlatforms("google", has("google"))).toEqual(["google"]);
   });
 

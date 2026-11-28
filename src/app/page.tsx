@@ -2,6 +2,7 @@ import { listClientsForSession } from "@/lib/clients";
 import { listAdAccounts } from "@/lib/meta/accounts";
 import { googleAccountNamesForDisplay } from "@/lib/google/accounts";
 import { tiktokAdvertiserNamesForDisplay } from "@/lib/tiktok/accounts";
+import { networkAccountNames } from "@/lib/networks/accounts";
 import { quickHealth } from "@/lib/health";
 import { getSessionUser, isAgencyOperator } from "@/lib/auth";
 import { AddClientButton } from "@/components/AddClientButton";
@@ -94,9 +95,10 @@ export default async function ClientsPage() {
    * never the agency its whole client list.
    */
   const visibleIds = visible.map((c) => c.id);
-  const [googleNames, tiktokNames] = await Promise.all([
+  const [googleNames, tiktokNames, networkNames] = await Promise.all([
     googleAccountNamesForDisplay(visibleIds),
     tiktokAdvertiserNamesForDisplay(visibleIds),
+    networkAccountNames(visibleIds).catch(() => new Map()),
   ]);
 
   const clients = await Promise.all(
@@ -114,11 +116,17 @@ export default async function ClientsPage() {
          */
         getClientBranding(c.id),
       ]);
+      const named = networkNames.get(c.id);
       const ads = adConnection({
         meta: meta.map((a) => a.accountName),
         // No entry is no live account — the readers list only clients with one.
         google: googleNames.get(c.id) ?? [],
         tiktok: tiktokNames.get(c.id) ?? [],
+        linkedin: named?.linkedin ?? [],
+        snapchat: named?.snapchat ?? [],
+        pinterest: named?.pinterest ?? [],
+        x: named?.x ?? [],
+        reddit: named?.reddit ?? [],
       });
       return {
         id: c.id,

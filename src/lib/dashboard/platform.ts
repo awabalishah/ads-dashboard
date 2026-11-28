@@ -1,6 +1,7 @@
 import { activeAdAccounts } from "@/lib/meta/accounts";
 import { activeGoogleAccountsForDisplay } from "@/lib/google/accounts";
 import { activeTiktokAccountsForDisplay } from "@/lib/tiktok/accounts";
+import { connectedNetworkPlatforms } from "@/lib/networks/accounts";
 import {
   isAdPlatform,
   resolveAdPlatform,
@@ -23,18 +24,20 @@ import {
  * to pick a tab.
  */
 export async function connectedAdPlatforms(clientId: string): Promise<ConnectedPlatforms> {
-  const [meta, google, tiktok] = await Promise.all([
+  const [meta, google, tiktok, networks] = await Promise.all([
     activeAdAccounts(clientId).catch((err: unknown) => {
       console.error("[dashboard] Meta account list unavailable:", err);
       return [];
     }),
     activeGoogleAccountsForDisplay(clientId),
     activeTiktokAccountsForDisplay(clientId),
+    connectedNetworkPlatforms(clientId),
   ]);
   return {
     meta: meta.length > 0,
     google: google.accounts.length > 0,
     tiktok: tiktok.accounts.length > 0,
+    ...networks,
   };
 }
 

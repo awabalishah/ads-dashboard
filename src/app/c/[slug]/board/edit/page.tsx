@@ -15,7 +15,6 @@ import { loadBoardContext } from "@/lib/board/context";
 import { getBoard } from "@/lib/board/store";
 import { loadBoardData } from "@/lib/board/aggregate";
 import { getMetaCampaignOptions, getTiktokCampaignOptions } from "@/lib/metrics/board-queries";
-import { AD_PLATFORMS } from "@/lib/platforms";
 import { ClientSideNav } from "@/components/ClientSideNav";
 import { BoardEditor } from "@/components/board/BoardEditor";
 import { StatsProvider } from "@/components/board/StatsContext";
@@ -112,7 +111,7 @@ export default async function EditBoardPage({
           initialData={data}
           initialLocked={board.locked}
           updatedAt={board.updatedAt?.toISOString() ?? null}
-          platforms={AD_PLATFORMS.filter((p) => connections[p])}
+          platforms={(["meta", "google", "tiktok"] as const).filter((p) => connections[p])}
           campaigns={{ meta: metaCampaigns, tiktok: tiktokCampaigns }}
           range={{ start: window.startKey, end: window.endKey }}
           rangeText={rangeLabel(window.startKey, window.endKey)}

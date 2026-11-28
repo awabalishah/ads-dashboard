@@ -58,8 +58,8 @@ export const AD_PLATFORMS = [
 export const NETWORK_PLATFORMS = ["linkedin", "snapchat", "pinterest", "x", "reddit"] as const;
 export type NetworkPlatform = (typeof NETWORK_PLATFORMS)[number];
 
-export function isNetworkPlatform(value: AdPlatform): value is NetworkPlatform {
-  return (NETWORK_PLATFORMS as readonly string[]).includes(value);
+export function isNetworkPlatform(value: unknown): value is NetworkPlatform {
+  return typeof value === "string" && (NETWORK_PLATFORMS as readonly string[]).includes(value);
 }
 
 export type AdPlatform = (typeof AD_PLATFORMS)[number];

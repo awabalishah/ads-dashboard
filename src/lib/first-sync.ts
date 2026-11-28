@@ -3,6 +3,7 @@ import type { AdPlatform } from "@/lib/platforms";
 import { backfillClientMetrics } from "@/lib/meta/sync";
 import { backfillClientGoogleMetrics } from "@/lib/google/sync";
 import { backfillClientTiktokMetrics } from "@/lib/tiktok/sync";
+import { backfillClientNetworks } from "@/lib/networks/sync";
 import { getAdPipeStatus } from "@/lib/metrics/pipe-status";
 
 /**
@@ -82,6 +83,13 @@ export async function kickFirstSync(
          * sees the other two.
          */
         await backfillClientTiktokMetrics(client, FIRST_SYNC_DAYS);
+        break;
+      case "linkedin":
+      case "snapchat":
+      case "pinterest":
+      case "x":
+      case "reddit":
+        await backfillClientNetworks(client, FIRST_SYNC_DAYS, platform);
         break;
     }
     return "started";

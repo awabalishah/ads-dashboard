@@ -317,6 +317,11 @@ const RECONNECT: Record<FailureSource, string> = {
   meta: "Reconnect with Continue with Facebook on this page.",
   google: "Reconnect with Continue with Google on this page.",
   tiktok: "Reconnect with Continue with TikTok on this page.",
+  linkedin: "Reconnect with Continue with LinkedIn on this page.",
+  snapchat: "Reconnect with Continue with Snapchat on this page.",
+  pinterest: "Reconnect with Continue with Pinterest on this page.",
+  x: "Reconnect with Continue with X on this page.",
+  reddit: "Reconnect with Continue with Reddit on this page.",
   ghl: "Re-install the marketplace app on this sub-account, or replace the Private Integration Token.",
 };
 

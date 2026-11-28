@@ -1,4 +1,4 @@
-import type { AdPlatform } from "@/lib/platforms";
+import { PLATFORM_LABEL, type AdPlatform } from "@/lib/platforms";
 
 export interface LeadFilterSetting {
   mode: "all" | "attributed" | "tagged" | "either";
@@ -21,6 +21,9 @@ export function leadFilterDescription(platform: AdPlatform, filter: LeadFilterSe
   }
   if (platform === "tiktok") {
     return "Counting leads with a TikTok click ID (ttclid) or TikTok campaign ID";
+  }
+  if (platform !== "meta") {
+    return `Counting leads with a ${PLATFORM_LABEL[platform]} click ID or campaign ID`;
   }
   switch (filter.mode) {
     case "all":

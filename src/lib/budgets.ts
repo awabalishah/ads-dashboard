@@ -1,6 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { adBudgets, type Client } from "@/db/schema";
+import { networkCurrency } from "@/lib/networks/accounts";
 import type { AdPlatform } from "@/lib/platforms";
 import {
   currentMonthKey,
@@ -203,8 +204,12 @@ async function platformCurrency(
     const g = await getGoogleAccountSummary(client.id).catch(() => null);
     return g?.currency ?? fallback;
   }
-  const map = await getTiktokCurrencies([client.id]).catch(() => null);
-  return map?.get(client.id)?.[0] ?? fallback;
+  if (platform === "tiktok") {
+    const map = await getTiktokCurrencies([client.id]).catch(() => null);
+    return map?.get(client.id)?.[0] ?? fallback;
+  }
+  const network = await networkCurrency(client.id, platform).catch(() => null);
+  return network?.currency ?? fallback;
 }
 
 /**

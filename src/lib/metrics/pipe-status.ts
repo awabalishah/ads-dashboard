@@ -6,7 +6,8 @@ import { activeGoogleAccounts } from "@/lib/google/accounts";
 import { activeTiktokAccounts } from "@/lib/tiktok/accounts";
 import { deriveAdPipeState, deriveCrmPipeState } from "./pipe-state";
 import type { AdPipeStatus, CrmPipeStatus, SyncRunSummary } from "./pipe-state";
-import { AD_PLATFORMS, type AdPlatform } from "@/lib/platforms";
+import { activeNetworkAccounts } from "@/lib/networks/accounts";
+import { AD_PLATFORMS, type AdPlatform, type NetworkPlatform } from "@/lib/platforms";
 
 /**
  * The I/O half of pipe status. The state machine itself lives in `pipe-state.ts`
@@ -48,6 +49,11 @@ export const FULL_SYNC_KINDS = {
   meta: ["meta_daily", "meta_backfill"],
   google: ["google_daily", "google_backfill"],
   tiktok: ["tiktok_daily", "tiktok_backfill"],
+  linkedin: ["linkedin_daily", "linkedin_backfill"],
+  snapchat: ["snapchat_daily", "snapchat_backfill"],
+  pinterest: ["pinterest_daily", "pinterest_backfill"],
+  x: ["x_daily", "x_backfill"],
+  reddit: ["reddit_daily", "reddit_backfill"],
 } as const satisfies Record<AdPlatform, readonly string[]>;
 
 /**
@@ -84,10 +90,17 @@ export async function getAdPipeStatus(
    * Same failure `lib/platforms.ts` was written to end, one layer down. See
    * `FULL_SYNC_KINDS` above for the other half of it.
    */
+  const forNetwork = (network: NetworkPlatform) => (id: string) =>
+    activeNetworkAccounts(id).then((rows) => rows.filter((row) => row.network === network));
   const accountsFor: Record<AdPlatform, (id: string) => Promise<unknown[]>> = {
     meta: activeAdAccounts,
     google: activeGoogleAccounts,
     tiktok: activeTiktokAccounts,
+    linkedin: forNetwork("linkedin"),
+    snapchat: forNetwork("snapchat"),
+    pinterest: forNetwork("pinterest"),
+    x: forNetwork("x"),
+    reddit: forNetwork("reddit"),
   };
 
   const kinds = sql.join(
@@ -215,6 +228,11 @@ export async function getBookPipeStates(
         FROM tiktok_ad_accounts
        WHERE client_id IN (${idList}) AND status <> 'removed'
        GROUP BY client_id
+      UNION ALL
+      SELECT client_id, network AS platform, COUNT(*)::int AS n
+        FROM network_ad_accounts
+       WHERE client_id IN (${idList}) AND status <> 'removed'
+       GROUP BY client_id, network
     `),
     /*
      * 🔴 The same three rows `getAdPipeStatus` reads, per client and kind.

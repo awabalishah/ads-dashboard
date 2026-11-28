@@ -25,8 +25,10 @@ export async function connectedNetworkPlatforms(clientId: string): Promise<Recor
   return out;
 }
 
-export async function networkAccountNames(clientIds: readonly string[]): Promise<Map<string, string[]>> {
-  const out = new Map<string, string[]>();
+export async function networkAccountNames(
+  clientIds: readonly string[],
+): Promise<Map<string, Partial<Record<NetworkPlatform, Array<string | null>>>>> {
+  const out = new Map<string, Partial<Record<NetworkPlatform, Array<string | null>>>>();
   if (clientIds.length === 0) return out;
   const rows = await db
     .select({
@@ -40,9 +42,13 @@ export async function networkAccountNames(clientIds: readonly string[]): Promise
       and(inArray(networkAdAccounts.clientId, [...clientIds]), ne(networkAdAccounts.status, "removed")),
     );
   for (const row of rows) {
-    const list = out.get(row.clientId) ?? [];
-    list.push(row.name ?? `${row.network} ${row.id}`);
-    out.set(row.clientId, list);
+    if (!(NETWORK_PLATFORMS as readonly string[]).includes(row.network)) continue;
+    const network = row.network as NetworkPlatform;
+    const byNetwork = out.get(row.clientId) ?? {};
+    const list = byNetwork[network] ?? [];
+    list.push(row.name ?? row.id);
+    byNetwork[network] = list;
+    out.set(row.clientId, byNetwork);
   }
   return out;
 }

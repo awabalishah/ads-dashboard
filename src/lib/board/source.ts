@@ -109,6 +109,12 @@ export function sourceNote(source: StatSource, platform: AdPlatform): string {
       return "Counted by Google Ads itself — the number Google Ads shows. Not your CRM.";
     case "tiktok":
       return "Counted by TikTok itself — its Results, each ad group judged by its own goal. Not your CRM.";
+    case "linkedin":
+    case "snapchat":
+    case "pinterest":
+    case "x":
+    case "reddit":
+      return "Counted by that network itself. Not your CRM.";
   }
 }
 

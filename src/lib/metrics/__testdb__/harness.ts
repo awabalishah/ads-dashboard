@@ -130,6 +130,9 @@ CREATE TABLE contacts (
   utm_source text, utm_medium text, utm_campaign text, utm_content text, utm_term text,
   meta_campaign_id text, meta_adset_id text, meta_ad_id text,
   tiktok_campaign_id text,
+  ad_network text,
+  network_campaign_id text,
+  network_click_id text,
   fbclid text, gclid text, ttclid text,
   google_campaign_id text, facebook_lead_id text,
   tags text[],
@@ -784,6 +787,56 @@ CREATE TABLE ghl_installations (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT ghl_installations_location_key UNIQUE (location_id)
+);
+
+CREATE TABLE network_ad_accounts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  client_id uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  network text NOT NULL,
+  account_id text NOT NULL,
+  account_name text,
+  currency text,
+  timezone text,
+  status text NOT NULL DEFAULT 'active',
+  access_token_encrypted text,
+  refresh_token_encrypted text,
+  token_expires_at timestamptz,
+  last_synced_at timestamptz,
+  last_error text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT network_ad_accounts_key UNIQUE (client_id, network, account_id)
+);
+
+CREATE TABLE network_daily_metrics (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  client_id uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  network text NOT NULL,
+  account_id text NOT NULL DEFAULT '',
+  date date NOT NULL,
+  campaign_id text NOT NULL DEFAULT '',
+  campaign_name text,
+  impressions bigint NOT NULL DEFAULT 0,
+  clicks integer NOT NULL DEFAULT 0,
+  spend numeric(14,4) NOT NULL DEFAULT 0,
+  conversions numeric(14,2) NOT NULL DEFAULT 0,
+  currency text,
+  raw jsonb,
+  synced_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT network_daily_metrics_key UNIQUE (client_id, network, account_id, date, campaign_id)
+);
+
+CREATE TABLE ad_edits (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  client_id uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  platform text NOT NULL,
+  campaign_id text NOT NULL DEFAULT '',
+  kind text NOT NULL,
+  proposal_id text NOT NULL,
+  status text NOT NULL,
+  detail jsonb,
+  error text,
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 `;
 

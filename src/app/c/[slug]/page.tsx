@@ -7,6 +7,7 @@ import { loadDashboard } from "@/lib/metrics/dashboard";
 import { refreshIfStale } from "@/lib/meta/sync";
 import { refreshGoogleIfStale } from "@/lib/google/sync";
 import { refreshTiktokIfStale } from "@/lib/tiktok/sync";
+import { refreshNetworksIfStale } from "@/lib/networks/sync";
 import type { AdPlatform } from "@/lib/metrics/queries";
 import { getAdDataExtent } from "@/lib/metrics/queries";
 import { outOfRangeNotice } from "@/lib/metrics/data-extent";
@@ -14,6 +15,7 @@ import {
   defaultAdPlatform,
   linkCarriesPlatform,
   offeredAdPlatforms,
+  PLATFORM_LABEL,
   resolveAdPlatform,
 } from "@/lib/platforms";
 import { connectedAdPlatforms } from "@/lib/dashboard/platform";
@@ -115,6 +117,7 @@ export default async function ClientDashboard({
        * those runs. Neither replaces the other — see `refreshTiktokIfStale`.
        */
       refreshTiktokIfStale(client),
+      refreshNetworksIfStale(client),
     ]);
   });
 
@@ -291,11 +294,6 @@ export default async function ClientDashboard({
   const crmPipe = getCrmPipeStatus(client);
   const { current, daily } = data;
   const currency = data.client.currency;
-  const PLATFORM_LABEL = {
-    meta: "Meta",
-    google: "Google",
-    tiktok: "TikTok",
-  } as const;
   const spendLabel = PLATFORM_LABEL[platform];
   /*
    * Only the platforms actually connected, plus the one on screen. A client

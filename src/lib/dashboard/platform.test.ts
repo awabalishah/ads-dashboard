@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from "vitest";
 import { sql } from "drizzle-orm";
 import { createTestDb, CLIENT_A, CLIENT_B, type TestDb } from "@/lib/metrics/__testdb__/harness";
+import { AD_PLATFORMS, type AdPlatform } from "@/lib/platforms";
 
 /**
  * The platform the Overview, the report and meeting mode open on, from the
@@ -47,29 +48,35 @@ afterAll(async () => {
 
 beforeEach(async () => {
   vi.restoreAllMocks();
-  await run(`TRUNCATE meta_ad_accounts, google_ad_accounts, tiktok_ad_accounts RESTART IDENTITY CASCADE`);
+  await run(
+    `TRUNCATE meta_ad_accounts, google_ad_accounts, tiktok_ad_accounts, network_ad_accounts RESTART IDENTITY CASCADE`,
+  );
 });
 
 describe("connectedAdPlatforms", () => {
   it("sees a TikTok-only client as exactly that", async () => {
     await tiktok();
-    expect(await mod.connectedAdPlatforms(CLIENT_A)).toEqual({ meta: false, google: false, tiktok: true });
+    expect(await mod.connectedAdPlatforms(CLIENT_A)).toEqual(flags({ tiktok: true }));
   });
 
   it("does not count a removed account, on any platform", async () => {
     await meta("removed");
     await google("removed");
     await tiktok("removed");
-    expect(await mod.connectedAdPlatforms(CLIENT_A)).toEqual({ meta: false, google: false, tiktok: false });
+    expect(await mod.connectedAdPlatforms(CLIENT_A)).toEqual(flags());
   });
 
   it("does not count another client's accounts", async () => {
     await meta("active", CLIENT_B);
     await google("active", CLIENT_B);
     await tiktok("active", CLIENT_B);
-    expect(await mod.connectedAdPlatforms(CLIENT_A)).toEqual({ meta: false, google: false, tiktok: false });
+    expect(await mod.connectedAdPlatforms(CLIENT_A)).toEqual(flags());
   });
 });
+
+function flags(over: Partial<Record<AdPlatform, boolean>> = {}) {
+  return Object.fromEntries(AD_PLATFORMS.map((platform) => [platform, over[platform] ?? false]));
+}
 
 describe("resolvePagePlatform", () => {
   it("🔴 opens a TikTok-only client's report and deck on TikTok, not on Meta", async () => {

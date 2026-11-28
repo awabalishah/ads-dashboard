@@ -241,6 +241,7 @@ export type SectionId =
   | "trend"
   | "campaigns"
   | "keep_kill"
+  | "edits"
   | "creatives"
   | "creative_fatigue"
   | "breakdowns"
@@ -499,6 +500,19 @@ export const SECTIONS: readonly SectionDef[] = [
     dataKeys: ["keepKill"],
     // Agency-facing. A client reading "consider stopping" without the context
     // of what else is running turns a recommendation into an instruction.
+    staffOnly: true,
+  },
+  {
+    id: "edits",
+    group: "recommendations",
+    hue: 1,
+    label: "Edits to make",
+    description:
+      "Pause, budget, creative and tracking changes the last 30 days support. Nothing is sent until you confirm it.",
+    defaultOrder: 63,
+    defaultVisible: true,
+    cadence: "range",
+    dataKeys: [],
     staffOnly: true,
   },
   {

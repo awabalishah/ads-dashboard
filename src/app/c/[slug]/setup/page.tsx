@@ -27,6 +27,11 @@ import { activeTiktokAccountsForDisplay } from "@/lib/tiktok/accounts";
 import { AppShell } from "@/components/AppShell";
 import { ClientSideNav } from "@/components/ClientSideNav";
 import { PageTitle } from "@/components/PageTitle";
+import { NetworksConnect } from "@/components/NetworksConnect";
+import { activeNetworkAccounts } from "@/lib/networks/accounts";
+import { configuredNetworks } from "@/lib/networks/catalog";
+import { readConnectStash } from "@/lib/connect-stash";
+import { isNetworkPlatform } from "@/lib/platforms";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +44,9 @@ export default async function SetupPage({
     metaStash?: string;
     googleStash?: string;
     tiktokStash?: string;
+    networkStash?: string;
+    network?: string;
+    networkError?: string;
   }>;
 }) {
   const { slug } = await params;
@@ -54,6 +62,8 @@ export default async function SetupPage({
   const stash = validStash(sp.metaStash);
   const googleStash = validStash(sp.googleStash);
   const tiktokStash = validStash(sp.tiktokStash);
+  const networkStashId = validStash(sp.networkStash);
+  const networkParam = isNetworkPlatform(sp.network) ? sp.network : null;
   /*
    * Setup belongs to whoever runs the account — an agency owner for their own
    * clients, and us for anyone's. It is closed to the client-role viewer, who
@@ -89,6 +99,7 @@ export default async function SetupPage({
     tiktokAccounts,
     branding,
     alertDestination,
+    networkRows,
   ] = await Promise.all([
     // Raw upstream errors are superadmin-only — an agency owner legitimately
     // reads this page and still must not read our infrastructure back off it.
@@ -107,7 +118,21 @@ export default async function SetupPage({
     activeTiktokAccountsForDisplay(client.id),
     getClientBranding(client.id),
     describeDestination(client.id),
+    activeNetworkAccounts(client.id).catch(() => []),
   ]);
+
+  let networkStash: {
+    id: string;
+    network: NonNullable<typeof networkParam>;
+    accounts: { id: string; name: string | null }[];
+  } | null = null;
+  if (networkParam && networkStashId) {
+    const stored = await readConnectStash(networkParam, networkStashId, client.id);
+    if (stored.ok) {
+      const payload = stored.payload as { accounts?: { id: string; name: string | null }[] } | null;
+      networkStash = { id: networkStashId, network: networkParam, accounts: payload?.accounts ?? [] };
+    }
+  }
 
   return (
     <AppShell
@@ -203,6 +228,23 @@ export default async function SetupPage({
             canonicalStage: s.canonicalStage,
             discoveredFromWebhook: s.discoveredFromWebhook,
           }))}
+        />
+
+        <NetworksConnect
+          clientId={client.id}
+          slug={client.slug}
+          accounts={networkRows.map((row) => ({
+            id: row.id,
+            network: row.network,
+            accountId: row.accountId,
+            accountName: row.accountName,
+            currency: row.currency,
+            status: row.status,
+          }))}
+          configured={configuredNetworks()}
+          stash={networkStash}
+          stashNetwork={networkStash?.network ?? null}
+          error={sp.networkError === "1"}
         />
 
         <AlertSettings clientId={client.id} initial={alertDestination} />

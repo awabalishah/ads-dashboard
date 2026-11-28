@@ -15,6 +15,11 @@ const accounts = (over: Partial<CardAccounts> = {}): CardAccounts => ({
   meta: [],
   google: [],
   tiktok: [],
+  linkedin: [],
+  snapchat: [],
+  pinterest: [],
+  x: [],
+  reddit: [],
   ...over,
 });
 

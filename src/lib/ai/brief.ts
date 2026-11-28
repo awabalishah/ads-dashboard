@@ -128,6 +128,11 @@ const BRIEF_PLATFORM_LABEL: Record<AdPlatform, string> = {
   meta: "Facebook / Meta",
   google: "Google Ads",
   tiktok: "TikTok Ads",
+  linkedin: "LinkedIn Ads",
+  snapchat: "Snapchat Ads",
+  pinterest: "Pinterest Ads",
+  x: "X Ads",
+  reddit: "Reddit Ads",
 };
 
 export function buildBrief(

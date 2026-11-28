@@ -62,7 +62,7 @@ export default function PrivacyPage() {
         report.
       </p>
       <p>
-        We do not use it to create, change, pause or budget campaigns. When a
+        An agency operator can pause a campaign, or set its daily budget, only after confirming that exact change. We do not create campaigns or change targeting. When a
         client signs in, we list the Google Ads accounts that sign-in can reach —
         their names and identifiers — so the client can choose which to connect;
         we read performance data only from the accounts they choose. From Google

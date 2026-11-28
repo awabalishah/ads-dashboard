@@ -930,6 +930,7 @@ export async function getPlatformResults(
   if (platform === "meta") return metaResults(clientId, window, by);
   if (by === "adset") return [];
   if (platform === "tiktok") return tiktokResults(clientId, window, by);
+  if (platform !== "google") return [];
   if (by === "ad" || by === "creative" || by === "ad_creative") return [];
   return googleResults(clientId, window, by);
 }

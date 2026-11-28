@@ -39,6 +39,12 @@ CREATE TABLE tiktok_ad_accounts (
   client_id uuid NOT NULL,
   status text NOT NULL DEFAULT 'active'
 );
+CREATE TABLE network_ad_accounts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  client_id uuid NOT NULL,
+  network text NOT NULL DEFAULT 'linkedin',
+  status text NOT NULL DEFAULT 'active'
+);
 CREATE TABLE sync_runs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   client_id uuid NOT NULL,
@@ -98,6 +104,7 @@ beforeEach(async () => {
     "meta_ad_accounts",
     "google_ad_accounts",
     "tiktok_ad_accounts",
+    "network_ad_accounts",
     "sync_runs",
   ]) {
     await db.execute(sql`DELETE FROM ${sql.raw(t)}`);

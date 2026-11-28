@@ -16,6 +16,11 @@ export const PLATFORM_NAME: Record<AdPlatform, string> = {
   meta: "Meta",
   google: "Google Ads",
   tiktok: "TikTok Ads",
+  linkedin: "LinkedIn",
+  snapchat: "Snapchat",
+  pinterest: "Pinterest",
+  x: "X",
+  reddit: "Reddit",
 };
 
 /**

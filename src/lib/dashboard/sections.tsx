@@ -42,6 +42,7 @@ import { AnomalyPanel } from "@/components/AnomalyPanel";
 import { WeeklySummary } from "@/components/WeeklySummary";
 import { MonthlyCommentary } from "@/components/MonthlyCommentary";
 import { KeepKill } from "@/components/KeepKill";
+import { EditPlan } from "@/components/EditPlan";
 import { type DataStateProps } from "@/components/DataState";
 import { BudgetPacing } from "@/components/BudgetPacing";
 import { BudgetHistoryPanel } from "@/components/BudgetHistory";
@@ -640,6 +641,10 @@ export function renderSection(id: SectionId, ctx: SectionContext) {
       <KeepKill report={data.keepKill} currency={currency} />
         </>
       );
+
+    case "edits":
+      if (!staff || printWidth) return null;
+      return <EditPlan slug={slug} platform={platform} currency={currency} />;
 
     case "creatives":
       /*

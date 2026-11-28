@@ -17,7 +17,8 @@ import {
 const STALE_MS = 15 * 60_000;
 
 function kind(network: NetworkPlatform, backfill: boolean) {
-  return `${network}_${backfill ? "backfill" : "daily"}` as const;
+  const value = `${network}_${backfill ? "backfill" : "daily"}`;
+  return value as (typeof syncRuns.$inferInsert)["kind"];
 }
 
 async function pull(
@@ -177,6 +178,7 @@ export async function syncClientNetworks(
   client: Pick<Client, "id" | "timezone">,
   days: number,
   backfill = false,
+  only?: NetworkPlatform,
 ): Promise<{ written: number; errors: string[] }> {
   const accounts = await db
     .select()
@@ -189,6 +191,7 @@ export async function syncClientNetworks(
   for (const account of accounts) {
     const network = account.network as NetworkPlatform;
     if (!(NETWORK_PLATFORMS as readonly string[]).includes(network)) continue;
+    if (only && network !== only) continue;
     const token = account.accessTokenEncrypted ? decrypt(account.accessTokenEncrypted) : "";
     if (!token) {
       errors.push(`${network}: no token`);
@@ -241,6 +244,10 @@ export async function refreshNetworksIfStale(client: Pick<Client, "id" | "timezo
   await syncClientNetworks(client, 2, false);
 }
 
-export async function backfillClientNetworks(client: Pick<Client, "id" | "timezone">, days: number) {
-  return syncClientNetworks(client, days, true);
+export async function backfillClientNetworks(
+  client: Pick<Client, "id" | "timezone">,
+  days: number,
+  only?: NetworkPlatform,
+) {
+  return syncClientNetworks(client, days, true, only);
 }

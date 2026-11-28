@@ -31,6 +31,8 @@
  *   no per-campaign result type, so it is one type, and fractional.
  */
 
+import type { AdPlatform } from "@/lib/platforms";
+
 /** Groups of result types, for wording and (later) for combining platforms. */
 export type ResultFamily =
   | "lead"
@@ -372,10 +374,11 @@ export function resultsHeadline(
  * The type a stored key names, for a pinned type with nothing in the range —
  * "0 calls placed" still needs to say "calls placed".
  */
-export function resultTypeFromKey(platform: "meta" | "google" | "tiktok", key: string): ResultType {
+export function resultTypeFromKey(platform: AdPlatform, key: string): ResultType {
   if (platform === "google") return GOOGLE_RESULT_TYPE;
   if (platform === "tiktok") return tiktokResultType(key.replace(/^tiktok:/, ""));
-  return metaResultType(key);
+  if (platform === "meta") return metaResultType(key);
+  return { key: "conversions", label: "Conversions", family: "lead", additive: true, decimals: 2 };
 }
 
 /** A count in the type's own precision: "42", or "3.5" for Google. */
@@ -481,8 +484,8 @@ export function summarizeResults(input: {
  * list. Additive kinds only — reach cannot be summed into a tile — and one
  * entry per key, under Ads Manager's name. Google has one kind, so none.
  */
-export function resultTypeChoices(platform: "meta" | "google" | "tiktok"): Array<{ key: string; label: string }> {
-  if (platform === "google") return [];
+export function resultTypeChoices(platform: AdPlatform): Array<{ key: string; label: string }> {
+  if (platform !== "meta" && platform !== "tiktok") return [];
   const seen = new Map<string, string>();
   if (platform === "meta") {
     for (const indicator of Object.keys(META_KNOWN)) {

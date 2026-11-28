@@ -137,7 +137,7 @@ export type TiktokExtra = keyof typeof TIKTOK_EXTRAS;
 export const SIMPLE_COLUMN_EXTRAS = ["conversions"] as const;
 
 /** Every `x` key a platform's bags can carry — what a stat on that platform may read. */
-export function extraKeysFor(platform: "meta" | "google" | "tiktok"): string[] {
+export function extraKeysFor(platform: string): string[] {
   switch (platform) {
     case "meta":
       return [...Object.keys(META_ACTION_FAMILIES), ...Object.keys(META_AD_ROW_EXTRAS)];
@@ -148,6 +148,8 @@ export function extraKeysFor(platform: "meta" | "google" | "tiktok"): string[] {
       ];
     case "tiktok":
       return [...SIMPLE_COLUMN_EXTRAS, ...Object.keys(TIKTOK_EXTRAS)];
+    default:
+      return [];
   }
 }
 

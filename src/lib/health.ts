@@ -29,7 +29,9 @@ import { activeTiktokAccounts } from "@/lib/tiktok/accounts";
 import { TiktokApiError, TiktokClient } from "@/lib/tiktok/client";
 import { decryptNullable } from "@/lib/crypto";
 import type { GoogleAdAccount, TiktokAdAccount } from "@/db/schema";
-import { PLATFORM_LABEL } from "@/lib/platforms";
+import { activeNetworkAccounts } from "@/lib/networks/accounts";
+import { NETWORK_PLATFORMS, PLATFORM_LABEL, type NetworkPlatform } from "@/lib/platforms";
+import type { NetworkAdAccount } from "@/db/schema";
 import {
   describeFailure,
   describeStoredFailure,
@@ -133,10 +135,12 @@ export async function runHealthChecks(
   const metaAccounts = await activeAdAccounts(client.id);
   const googleAccounts = await activeGoogleAccounts(client.id);
   const tiktokAccounts = await activeTiktokAccounts(client.id);
+  const networkAccounts = await activeNetworkAccounts(client.id).catch(() => []);
   const noPlatformAtAll =
     metaAccounts.length === 0 &&
     googleAccounts.length === 0 &&
-    tiktokAccounts.length === 0;
+    tiktokAccounts.length === 0 &&
+    networkAccounts.length === 0;
 
   if (metaAccounts.length > 0 || noPlatformAtAll) {
     checks.push(await checkMetaToken(client));
@@ -158,6 +162,13 @@ export async function runHealthChecks(
   if (tiktokAccounts.length > 0) {
     checks.push(await checkTiktokToken(client, tiktokAccounts));
     checks.push(await checkTiktokFreshness(client));
+  }
+
+  for (const network of NETWORK_PLATFORMS) {
+    const rows = networkAccounts.filter((account) => account.network === network);
+    if (rows.length === 0) continue;
+    checks.push(checkNetworkAccounts(network, rows));
+    checks.push(await checkFreshness(client, network));
   }
 
   checks.push(await checkSpendLeadCoherence(client));
@@ -860,6 +871,29 @@ async function checkTiktokToken(
 }
 
 const checkTiktokFreshness = (client: Client) => checkFreshness(client, "tiktok");
+
+function checkNetworkAccounts(network: NetworkPlatform, rows: NetworkAdAccount[]): HealthCheck {
+  const label = PLATFORM_LABEL[network];
+  const base = { id: `${network}_token`, label };
+  if (rows.every((row) => !row.accessTokenEncrypted)) {
+    return {
+      ...base,
+      level: "red",
+      message: `${label} is connected without a token`,
+      hint: `Reconnect with Continue with ${label} on this page.`,
+    };
+  }
+  if (rows.some((row) => row.lastError)) {
+    return {
+      ...base,
+      level: "amber",
+      message: `${label} reported an error on its last sync`,
+      hint: `Reconnect with Continue with ${label} if the next sync does not clear it.`,
+    };
+  }
+  const name = rows.length === 1 ? (rows[0]?.accountName ?? rows[0]?.accountId ?? label) : `${rows.length} accounts connected`;
+  return { ...base, level: "green", message: name };
+}
 
 /**
  * The check the old spreadsheet most needed and did not have.

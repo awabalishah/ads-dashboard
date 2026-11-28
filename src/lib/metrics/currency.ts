@@ -1,5 +1,6 @@
 import type { Client } from "@/db/schema";
 import type { AdPlatform } from "@/lib/platforms";
+import { networkCurrency } from "@/lib/networks/accounts";
 import { getGoogleAccountSummary, getTiktokAccountSummary } from "./queries";
 
 /**
@@ -41,6 +42,14 @@ export async function platformCurrencyAndSync(
     case "tiktok": {
       const t = await getTiktokAccountSummary(client.id);
       return { currency: t.currency ?? meta, syncedAt: t.lastSynced };
+    }
+    case "linkedin":
+    case "snapchat":
+    case "pinterest":
+    case "x":
+    case "reddit": {
+      const n = await networkCurrency(client.id, platform);
+      return { currency: n.currency ?? meta, syncedAt: n.lastSynced };
     }
   }
 }

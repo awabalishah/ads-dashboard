@@ -47,6 +47,7 @@ const platformName = (p: AdPlatform) => (p === "meta" ? "Facebook" : PLATFORM_LA
 function leadRule(platform: AdPlatform, filter: DashboardData["leadFilter"]): string {
   if (platform === "google") return "Leads with a Google click ID (gclid) or Google campaign ID";
   if (platform === "tiktok") return "Leads with a TikTok click ID or TikTok campaign ID";
+  if (platform !== "meta") return `Leads with a ${PLATFORM_LABEL[platform]} click ID or campaign ID`;
   switch (filter.mode) {
     case "all":
       return "Every lead in the pipeline";

@@ -125,6 +125,11 @@ const DEFAULT_CARD_STATS: Record<AdPlatform, readonly StatId[]> = {
   meta: ["impressions", "clicks", "ctr_all", "spend"],
   google: [],
   tiktok: ["impressions", "clicks", "ctr", "spend"],
+  linkedin: ["impressions", "clicks", "spend"],
+  snapchat: ["impressions", "clicks", "spend"],
+  pinterest: ["impressions", "clicks", "spend"],
+  x: ["impressions", "clicks", "spend"],
+  reddit: ["impressions", "clicks", "spend"],
 };
 
 const LOADING: WidgetData = { kind: "pending", reason: "load" };

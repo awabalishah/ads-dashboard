@@ -50,6 +50,11 @@ const ACCOUNT_NOUN: Record<AdPlatform, readonly [one: string, many: string]> = {
   meta: ["ad account", "ad accounts"],
   google: ["account", "accounts"],
   tiktok: ["advertiser", "advertisers"],
+  linkedin: ["account", "accounts"],
+  snapchat: ["account", "accounts"],
+  pinterest: ["account", "accounts"],
+  x: ["account", "accounts"],
+  reddit: ["account", "accounts"],
 };
 
 /**

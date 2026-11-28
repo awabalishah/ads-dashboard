@@ -393,6 +393,7 @@ class BoardLoader {
     if (platform === "meta") {
       return new Map((await this.extras(by, which)).map((e) => [e.key, fromExtras(e)]));
     }
+    if (platform !== "google" && platform !== "tiktok") return new Map();
     const rows = await this.simpleExtras(platform, by, which);
     return new Map(rows.map((e) => [e.key, fromSimpleExtras(platform, e)]));
   }
@@ -694,7 +695,7 @@ class BoardLoader {
     const out: string[] = [];
     const ex = opts.extras;
     const tiktokAds = opts.adRows && (opts.platform ?? ex?.platform) === "tiktok";
-    if (ex && ex.platform !== "meta") {
+    if (ex && (ex.platform === "google" || ex.platform === "tiktok")) {
       const keys = [...new Set(ex.metrics.flatMap((m) => this.reg.extraKeys(m)))];
       if (keys.length > 0) {
         // Ad rows count their own missing days, not the campaign rows'.
@@ -755,7 +756,9 @@ function gate(q: WidgetQuery, c: BoardConnections, reg: Registry): WidgetData | 
       (n) => n === "ads" || n === "extras" || n === "adlevel" || n === "reach" || n === "results",
     ),
   );
-  if (adData && !c[q.platform]) {
+  const adConnected =
+    (q.platform === "meta" || q.platform === "google" || q.platform === "tiktok") && c[q.platform];
+  if (adData && !adConnected) {
     return unavailable(
       "problem",
       `${PLATFORM_LABEL[q.platform]} ads are not connected`,
