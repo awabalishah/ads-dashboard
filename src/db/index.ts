@@ -73,8 +73,23 @@ function createDb() {
   );
 }
 
-export const db = globalForDb.db ?? createDb();
-if (process.env.NODE_ENV !== "production") globalForDb.db = db;
+/**
+ * Built on first use. Importing this module during `next build` must not require
+ * DATABASE_URL — page data collection loads route modules that mention `db`
+ * without querying. A missing URL still fails the first real query.
+ */
+function liveDb(): ReturnType<typeof createDb> {
+  if (!globalForDb.db) globalForDb.db = createDb();
+  return globalForDb.db;
+}
+
+export const db: ReturnType<typeof createDb> = new Proxy({} as ReturnType<typeof createDb>, {
+  get(_target, prop, receiver) {
+    const real = liveDb() as object;
+    const value = Reflect.get(real, prop, receiver);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});
 
 export { schema };
 export type Database = typeof db;
