@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 /**
  * Root 404.
@@ -8,20 +10,20 @@ import { AppShell } from "@/components/AppShell";
  * there was nothing to render — so a mistyped URL produced Next's unstyled
  * default page, which reads as a broken deployment rather than a wrong address.
  *
- * The violet panel is the one place in the product where a decorative gradient
- * earns its keep: there is no data on this page to compete with it, and it says
- * "you are still inside the product" louder than any amount of body copy.
+ * A quiet card, the same surface as the rest of the signed-in app.
  */
 export default function NotFound() {
   return (
     <AppShell>
       <main className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center px-4 py-16 sm:px-6">
-        <div className="card-hero flex flex-col items-start gap-1 px-6 py-7">
-          <span className="eyebrow">Not found</span>
-          <p className="tnum text-[46px] leading-none font-semibold tracking-[-0.03em]">
-            404
-          </p>
-        </div>
+        <Card className="border-input bg-card shadow-sm">
+          <CardContent className="flex flex-col items-start gap-1 px-6 py-7">
+            <span className="eyebrow">Not found</span>
+            <p className="tnum text-[46px] leading-none font-semibold tracking-[-0.03em] text-foreground">
+              404
+            </p>
+          </CardContent>
+        </Card>
 
         <h1
           className="mt-6 text-[26px] leading-tight font-semibold tracking-[-0.02em]"
@@ -38,9 +40,9 @@ export default function NotFound() {
           typo in it.
         </p>
 
-        <Link href="/" className="btn-accent mt-6 w-fit">
-          All clients
-        </Link>
+        <Button asChild className="mt-6 w-fit">
+          <Link href="/">All clients</Link>
+        </Button>
       </main>
     </AppShell>
   );

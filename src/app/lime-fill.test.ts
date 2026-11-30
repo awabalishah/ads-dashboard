@@ -119,9 +119,8 @@ describe("lime is a fill", () => {
 
     expect(
       painted.length,
-      "nothing paints --lime any more — the sidebar pill and the house " +
-        "action button are the two that should",
-    ).toBeGreaterThanOrEqual(2);
+      "nothing paints --lime any more — the house action button should",
+    ).toBeGreaterThanOrEqual(1);
 
     /*
      * The ink does not have to be on the SAME rule — a `:hover` variant repaints

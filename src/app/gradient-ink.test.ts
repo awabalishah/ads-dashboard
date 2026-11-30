@@ -62,13 +62,11 @@ function stops(token: string): Rgb[] {
   return hexes.map(parse);
 }
 
-/** Every decorative white overlay the auth panel paints over --g-hero. */
+/** Decorative white overlays, if the auth panel still composites them over --g-hero. */
 function panelOverlays(): number[] {
-  const found = [...AUTH.matchAll(/background:\s*"rgba\(255,\s*255,\s*255,\s*([\d.]+)\)"/g)].map(
-    (m) => Number(m[1]),
+  return [...AUTH.matchAll(/background:\s*"rgba\(255,\s*255,\s*255,\s*([\d.]+)\)"/g)].map((m) =>
+    Number(m[1]),
   );
-  expect(found.length, "AuthShell no longer paints white overlays").toBeGreaterThan(0);
-  return found;
 }
 
 const FLOOR = 4.5;
@@ -124,10 +122,13 @@ describe("white ink on gradient tokens", () => {
   });
 
   it("🔴 --g-hero still clears under the auth panel's own decoration", () => {
-    // The panel is not just the gradient: two blurred white lights sit over it,
-    // and the strongest of them is what drags the ground. Checking the bare
-    // stops alone passed this panel at 4.87:1 while the composite was 3.36:1.
-    const strongest = Math.max(...panelOverlays());
+    // The signed-out page is a neutral card now. This check only applies while
+    // AuthShell still lays white lights over --g-hero: the strongest of those
+    // lights is what drags the ground, and bare stops once passed at 4.87:1
+    // while the composite was 3.36:1.
+    const overlays = panelOverlays();
+    if (overlays.length === 0) return;
+    const strongest = Math.max(...overlays);
     const bad = stops("--g-hero")
       .map((s) => ({ s, r: contrast(WHITE, whiteOver(s, strongest)) }))
       .filter((x) => x.r < FLOOR)

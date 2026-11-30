@@ -118,11 +118,7 @@ export function SideNav({
       >
         <span
           aria-hidden="true"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius)] text-[14px] font-bold text-white"
-          style={{
-            background: "var(--g-primary)",
-            boxShadow: "var(--shadow-violet)",
-          }}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary text-[14px] font-bold text-primary-foreground"
         >
           {brandMark}
         </span>

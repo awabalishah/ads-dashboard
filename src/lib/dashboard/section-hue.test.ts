@@ -32,9 +32,8 @@ const SRC = join(__dirname, "..", "..");
  */
 const EXEMPT: Record<string, string> = {
   "app/page.tsx:No clients yet":
-    "Sits inside `card-hero`, a dark hero card whose copy is deliberately " +
-    "white-on-dark. Section ink is tuned against --surface-1 and --surface-2, " +
-    "so a light-theme value here would be dark ink on a dark ground.",
+    "The agency home empty state, not a client-dashboard section. Section ink " +
+    "is only set inside /c/[slug], so this heading uses the page ink.",
 };
 
 function walk(dir: string, out: string[] = []): string[] {

@@ -6,6 +6,7 @@ import { networkAccountNames } from "@/lib/networks/accounts";
 import { quickHealth } from "@/lib/health";
 import { getSessionUser, isAgencyOperator } from "@/lib/auth";
 import { AddClientButton } from "@/components/AddClientButton";
+import { Card, CardContent } from "@/components/ui/card";
 import { BookRollupPanel } from "@/components/BookRollup";
 import { BookKpis } from "@/components/BookKpis";
 import { PageTitle } from "@/components/PageTitle";
@@ -241,23 +242,39 @@ function EmptyState({ staff }: { staff: boolean }) {
    * as an offer would be the wrong tone entirely.
    */
   return (
-    <div className="card-hero flex flex-col items-start gap-1 px-8 py-10 sm:px-10">
-      <span className="eyebrow" style={{ color: "rgba(255,255,255,0.72)" }}>
-        Get started
-      </span>
-      <h2 className="text-[24px] leading-tight font-semibold tracking-[-0.02em]">
-        No clients yet
-      </h2>
-      <p
-        className="mt-2 max-w-[52ch] text-sm leading-relaxed"
-        style={{ color: "rgba(255,255,255,0.82)" }}
-      >
-        Add your first client to connect their GoHighLevel sub-account and Meta
-        ad account. The setup wizard verifies each connection before saving it.
-      </p>
-      <div className="mt-6">
-        <AddClientButton />
-      </div>
-    </div>
+    <Card className="border-input bg-card shadow-sm">
+      <CardContent className="flex flex-col items-start gap-1 px-8 py-10 sm:px-10">
+        <span className="eyebrow">Get started</span>
+        <h2
+          className="text-[24px] leading-tight font-semibold tracking-[-0.02em]"
+          style={{ color: "var(--text-primary)" }}
+        >
+          No clients yet
+        </h2>
+        <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-muted-foreground">
+          Add a client, then connect the two accounts this dashboard already
+          knows how to read. The setup wizard checks each one before it saves.
+        </p>
+        <ul className="mt-5 grid w-full max-w-xl gap-3 sm:grid-cols-2">
+          <li className="rounded-lg border border-input bg-muted/60 px-4 py-3">
+            <p className="text-sm font-medium text-foreground">GoHighLevel</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+              Leads, calls, appointments and closed revenue, from the
+              sub-account you already connect in setup.
+            </p>
+          </li>
+          <li className="rounded-lg border border-input bg-muted/60 px-4 py-3">
+            <p className="text-sm font-medium text-foreground">Meta</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+              Spend, reach and link clicks from the ad account, on the same
+              connection step.
+            </p>
+          </li>
+        </ul>
+        <div className="mt-6">
+          <AddClientButton />
+        </div>
+      </CardContent>
+    </Card>
   );
 }

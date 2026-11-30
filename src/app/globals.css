@@ -330,17 +330,17 @@
   --card-foreground: var(--text-primary);
   --popover: var(--surface-raised);
   --popover-foreground: var(--text-primary);
-  --primary: var(--violet-500);
-  --primary-foreground: #ffffff;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
   --secondary: var(--surface-2);
   --secondary-foreground: var(--text-primary);
   --muted: var(--surface-2);
   --muted-foreground: var(--text-muted);
-  --shad-accent: var(--violet-100);
-  --shad-accent-foreground: var(--text-primary);
+  --shad-accent: #f4f4f5;
+  --shad-accent-foreground: #18181b;
   --destructive: var(--status-critical);
   --input: var(--border);
-  --ring: var(--violet-500);
+  --ring: #18181b;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -454,7 +454,7 @@
     --shadow-row: 0 8px 24px -8px rgba(141, 125, 255, 0.45);
     --overlay-scrim: rgba(0, 0, 0, 0.66);
     --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    --page-glow: rgba(141, 125, 255, 0.1);
+    --page-glow: transparent;
     --accent-glow: var(--shadow-violet);
     /*
      * NOT the light value inverted. --accent is lighter here (#8d7dff), so
@@ -468,6 +468,11 @@
     --glass-sheen: rgba(255, 255, 255, 0.14);
     --glass-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.8);
     --accent-ink: #12121a;
+    --primary: #fafafa;
+    --primary-foreground: #18181b;
+    --ring: #fafafa;
+    --shad-accent: #27272a;
+    --shad-accent-foreground: #fafafa;
   }
 }
 
@@ -572,12 +577,17 @@
   --shadow-row: 0 8px 24px -8px rgba(141, 125, 255, 0.45);
   --overlay-scrim: rgba(0, 0, 0, 0.66);
   --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --page-glow: rgba(141, 125, 255, 0.1);
+  --page-glow: transparent;
   --accent-glow: var(--shadow-violet);
   --glass-edge: rgba(255, 255, 255, 0.12);
   --glass-sheen: rgba(255, 255, 255, 0.14);
   --glass-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.8);
   --accent-ink: #12121a;
+  --primary: #fafafa;
+  --primary-foreground: #18181b;
+  --ring: #fafafa;
+  --shad-accent: #27272a;
+  --shad-accent-foreground: #fafafa;
 }
 
 @theme inline {
@@ -1038,31 +1048,21 @@ body {
 }
 
 .btn-accent {
-  background: var(--g-primary);
-  /*
-   * White stays, and it is measured, not assumed: --g-primary's lightest stop
-   * holds white at 4.77:1, so every pixel of this button clears AA and no
-   * label-geometry argument is needed. See the token for what it took to get
-   * there.
-   */
-  color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    var(--shadow-violet);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
   transition:
-    filter 0.16s var(--ease),
+    background-color 0.16s var(--ease),
     box-shadow 0.22s var(--ease),
     transform 0.18s var(--ease);
 }
 .btn-accent:hover:not(:disabled) {
-  filter: brightness(1.05);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 12px 28px -8px rgba(91, 76, 240, 0.62);
+  filter: none;
+  background: color-mix(in srgb, var(--primary) 88%, var(--primary-foreground));
 }
 .btn-accent:active:not(:disabled) {
   transform: translateY(0.5px);
-  filter: brightness(0.97);
+  filter: none;
 }
 .btn-accent:disabled {
   opacity: 0.5;
@@ -1603,21 +1603,14 @@ body[data-range-pending="1"]::after {
 }
 
 /*
- * The active pill.
- *
- * 🔴 Lime fill with near-black ink, and the SAME pair in both themes. This is
- * the one arrangement lime is legible in — 13.78:1 — and the reason
- * `--lime-on` is spelled as "the ink that goes on lime" rather than as a lime
- * you could set type in. A dark-theme variant that lightened the ink to match
- * the surrounding text would land white on lime at 1.5:1.
- *
+ * The current page. A muted fill, the same treatment as a shadcn sidebar item.
  * `:hover` is restated because the hover rule above would otherwise repaint
- * the current page's pill grey on the way past it.
+ * the current page on the way past it.
  */
 .sidenav-link[aria-current="page"],
 .sidenav-link[aria-current="page"]:hover {
-  background: var(--lime);
-  color: var(--lime-on);
+  background: var(--muted);
+  color: var(--foreground);
   font-weight: 600;
 }
 
@@ -1637,18 +1630,17 @@ body[data-range-pending="1"]::after {
 }
 
 .card-glass {
-  background: var(--g-primary);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary-foreground) 18%, transparent);
   border-radius: var(--radius-xl);
-  color: #ffffff;
-  box-shadow: var(--shadow-violet);
+  color: var(--primary-foreground);
 }
 
 /* The hero block — onboarding, upsells, the empty-state pitch. */
 .card-hero {
-  background: var(--g-hero);
+  background: var(--primary);
   border-radius: var(--radius-xl);
-  color: #ffffff;
+  color: var(--primary-foreground);
 }
 /*
  * The primary button inverts on the hero. `.btn-accent` IS the violet gradient,
@@ -1666,18 +1658,14 @@ body[data-range-pending="1"]::after {
 }
 
 .card-hero .btn-accent {
-  background: #ffffff;
-  color: var(--violet-600);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 8px 20px -8px rgba(12, 10, 40, 0.5);
+  background: var(--primary-foreground);
+  color: var(--primary);
+  box-shadow: none;
 }
 .card-hero .btn-accent:hover:not(:disabled) {
   filter: none;
-  background: #f4f2ff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 12px 26px -8px rgba(12, 10, 40, 0.55);
+  background: color-mix(in srgb, var(--primary-foreground) 88%, var(--primary));
+  box-shadow: none;
 }
 
 /* A row lifted out of a list on hover, the way the mockups' lead rows do. */
@@ -2450,6 +2438,11 @@ html {
   --glass-sheen: rgba(255, 255, 255, 0.8);
   --glass-shadow: 0 10px 30px -18px rgba(20, 20, 40, 0.34);
   --accent-ink: #ffffff;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --ring: #18181b;
+  --shad-accent: #f4f4f5;
+  --shad-accent-foreground: #18181b;
 }
 
 /* ================================================================== *

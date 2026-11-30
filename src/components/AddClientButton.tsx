@@ -2,6 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Modal } from "./Modal";
 
 /** Common IANA zones for US-based agencies; free text is always allowed. */
@@ -46,15 +49,9 @@ export function AddClientButton() {
 
   return (
     <>
-      {/* Lime, not the house violet: this is an agency-page action, and the
-          violet is reserved for the client's own accent inside their dashboard
-          and for the signed-out pages. See `.btn-lime`. */}
-      <button
-        onClick={() => setOpen(true)}
-        className="btn-lime"
-      >
+      <Button type="button" onClick={() => setOpen(true)}>
         Add client
-      </button>
+      </Button>
 
       <Modal
         open={open}
@@ -64,26 +61,16 @@ export function AddClientButton() {
         description="You'll connect GoHighLevel and Meta on the next screen."
       >
         <form onSubmit={submit}>
-          <label className="mt-4 block">
-            <span
-              className="text-[11px] font-medium tracking-wider uppercase"
-              style={{ color: "var(--text-muted)" }}
-            >
-              Client name
-            </span>
-            <input
+          <Label className="mt-4 block">
+            <span className="eyebrow">Client name</span>
+            <Input
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Parfaire Medical Aesthetics"
-              className="mt-1 w-full rounded-[var(--radius-sm)] border px-3 py-2 text-[13px]"
-              style={{
-                borderColor: "var(--border-strong)",
-                background: "var(--surface-1)",
-                color: "var(--text-primary)",
-              }}
+              className="mt-1.5"
             />
-          </label>
+          </Label>
 
           <label className="mt-3 block">
             <span
@@ -139,13 +126,9 @@ export function AddClientButton() {
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={busy || !name.trim()}
-              className="btn-lime"
-            >
+            <Button type="submit" disabled={busy || !name.trim()}>
               {busy ? "Creating…" : "Continue"}
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>
